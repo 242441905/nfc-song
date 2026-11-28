@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Selfish</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    min-height:100vh;min-height:100dvh;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 50% 30%,#1d1d22 0%,#0a0a0c 70%);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    color:#fff;overflow:hidden;padding:24px;
+  }
+  .cover{
+    width:min(64vw,260px);aspect-ratio:1;border-radius:20px;
+    background:linear-gradient(135deg,#2b2b33,#141418);
+    box-shadow:0 24px 60px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.06);
+    display:flex;align-items:center;justify-content:center;
+    margin-bottom:34px;position:relative;overflow:hidden;
+  }
+  .cover::after{
+    content:"";position:absolute;inset:-40%;
+    background:conic-gradient(from 0deg,transparent,rgba(120,160,255,.18),transparent 40%);
+    animation:spin 6s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .cover svg{width:44%;height:44%;position:relative;z-index:1;opacity:.9}
+  h1{font-size:22px;font-weight:600;letter-spacing:.5px}
+  p.sub{font-size:13px;color:#7a7a85;margin-top:8px}
+  #play{
+    margin-top:38px;width:96px;height:96px;border:none;border-radius:50%;
+    background:linear-gradient(145deg,#4b7bff,#2a4fd6);
+    color:#fff;font-size:0;cursor:pointer;
+    box-shadow:0 14px 34px rgba(60,110,255,.45);
+    display:flex;align-items:center;justify-content:center;
+    transition:transform .15s,box-shadow .15s;
+  }
+  #play:active{transform:scale(.94);box-shadow:0 8px 20px rgba(60,110,255,.35)}
+  #play svg{width:36px;height:36px;margin-left:4px}
+  #play.playing svg{margin-left:0}
+  .bar{
+    width:min(78vw,320px);height:3px;background:rgba(255,255,255,.1);
+    border-radius:2px;margin-top:30px;overflow:hidden;
+  }
+  .bar i{display:block;height:100%;width:0;background:#4b7bff;transition:width .2s linear}
+  .time{font-size:12px;color:#6b6b75;margin-top:10px;font-variant-numeric:tabular-nums}
+  audio{display:none}
+</style>
+</head>
+<body>
+  <div class="cover">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+      <path d="M9 18V5l12-2v13" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+    </svg>
+  </div>
+  <h1>Selfish</h1>
+  <p class="sub">吴亦凡</p>
+
+  <button id="play" aria-label="播放">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+  </button>
+
+  <div class="bar"><i id="prog"></i></div>
+  <div class="time" id="time">00:00 / 00:00</div>
+
+  <audio id="a" preload="auto" playsinline>
+    <source src="selfish.mp3" type="audio/mpeg">
+  </audio>
+
+<script>
+(function(){
+  var a = document.getElementById('a');
+  var btn = document.getElementById('play');
+  var prog = document.getElementById('prog');
+  var time = document.getElementById('time');
+  var playing = false;
+
+  var ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+  var ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+
+  function fmt(s){
+    if(!isFinite(s)) s = 0;
+    var m = Math.floor(s/60), x = Math.floor(s%60);
+    return (m<10?'0':'')+m+':'+(x<10?'0':'')+x;
+  }
+
+  function toggle(){
+    if(a.paused){ a.play().catch(function(){}); }
+    else { a.pause(); }
+  }
+
+  btn.addEventListener('click', toggle);
+
+  a.addEventListener('play', function(){
+    playing = true; btn.classList.add('playing'); btn.innerHTML = ICON_PAUSE;
+  });
+  a.addEventListener('pause', function(){
+    playing = false; btn.classList.remove('playing'); btn.innerHTML = ICON_PLAY;
+  });
+  a.addEventListener('timeupdate', function(){
+    if(a.duration){
+      prog.style.width = (a.currentTime/a.duration*100)+'%';
+      time.textContent = fmt(a.currentTime)+' / '+fmt(a.duration);
+    }
+  });
+  a.addEventListener('ended', function(){
+    prog.style.width='0%'; time.textContent='00:00 / '+fmt(a.duration);
+  });
+  a.addEventListener('loadedmetadata', function(){
+    time.textContent = '00:00 / '+fmt(a.duration);
+  });
+
+  // 尝试自动播放（外部打开时常被浏览器拦截，失败就等用户点按钮）
+  var p = a.play();
+  if(p && p.catch) p.catch(function(){ /* 需要用户手势，按钮已就位 */ });
+})();
+</script>
+</body>
+</html>
